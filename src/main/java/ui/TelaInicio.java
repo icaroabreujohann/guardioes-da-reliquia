@@ -4,6 +4,8 @@ import dominio.partida.Partida;
 import dominio.personagem.FabricaPersonagens;
 import dominio.personagem.guardiao.Guardiao;
 import dominio.personagem.guardiao.TipoGuardiao;
+import persistencia.ConfiguracaoDados;
+import persistencia.PersistenciaException;
 
 import javax.swing.*;
 import java.awt.*;
@@ -76,9 +78,11 @@ public class TelaInicio extends JPanel {
         JButton botaoNovoJogo = new BotaoJogo("Novo Jogo");
         JButton botaoCarregar = new BotaoJogo("Carregar");
         JButton botaoRanking = new BotaoJogo("Ranking");
+        JButton botaoPasta = new BotaoJogo("Pasta de dados");
         botaoNovoJogo.addActionListener(e -> iniciarNovoJogo());
-        botaoCarregar.setEnabled(false); // habilitar quando a persistência estiver pronta
-        botaoRanking.setEnabled(false);
+        botaoCarregar.addActionListener(e -> carregarPartida());
+        botaoRanking.addActionListener(e -> janela.mostrarRanking());
+        botaoPasta.addActionListener(e -> escolherPastaDeDados());
 
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
         rodape.setOpaque(false);
@@ -87,11 +91,12 @@ public class TelaInicio extends JPanel {
         rodape.add(botaoNovoJogo);
         rodape.add(botaoCarregar);
         rodape.add(botaoRanking);
+        rodape.add(botaoPasta);
         return rodape;
     }
 
     private void estilizarCampoNome() {
-        campoNome.setFont(Fontes.normal(17f));
+        campoNome.setFont(Fontes.leitura(16f));
         campoNome.setBackground(Tema.FUNDO_ESCURO);
         campoNome.setForeground(Tema.TEXTO);
         campoNome.setCaretColor(Tema.DOURADO);
@@ -113,6 +118,27 @@ public class TelaInicio extends JPanel {
             janela.iniciarCombate(new Partida(guardiao));
         } catch (IllegalArgumentException ex) { // a regra do nome fica no Personagem; a tela só mostra o aviso
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void carregarPartida() {
+        try {
+            janela.iniciarCombate(janela.getRepositorioPartida().carregar());
+        } catch (PersistenciaException ex) { // o repositório monta uma partida nova, então um arquivo ruim não estraga nada
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Não foi possível carregar", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void escolherPastaDeDados() {
+        ConfiguracaoDados configuracao = janela.getConfiguracao();
+        JFileChooser seletor = new JFileChooser(configuracao.getPastaDados().toFile());
+        seletor.setDialogTitle("Pasta onde ficam o salvamento e o ranking");
+        seletor.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+
+        if (seletor.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            configuracao.definirPasta(seletor.getSelectedFile().toPath());
+            JOptionPane.showMessageDialog(this, "Pasta de dados: " + configuracao.getPastaDados(),
+                    "Pasta alterada", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 }

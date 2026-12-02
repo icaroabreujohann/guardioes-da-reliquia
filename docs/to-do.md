@@ -80,11 +80,14 @@ Baseado no `docs/diagrama-classes.mmd`.
 
 ## ui
 
-- [ ] `Main`
-- [ ] `JanelaPrincipal`
-- [ ] `TelaInicio`
-- [ ] `TelaCombate`
-- [ ] `TelaRanking`
+- [x] `Main`
+- [x] `JanelaPrincipal` (troca de telas e repositórios compartilhados)
+- [x] `TelaInicio` (novo jogo, carregar, ranking, pasta de dados)
+- [x] `TelaCombate` (ações, entre encontros, salvar, fim de jogo)
+- [x] `TelaRanking`
+- [x] `ArenaBatalha` (sprites no cenário, estilo Pokémon), `PainelStatus` / `PainelGuardiao` (caixas de status), `BarraStatus`, `PainelFimDeJogo`, `PainelTranslucido`
+- [x] Fontes: Pixelify Sans nos títulos e botões, Inter nos textos de leitura
+- [ ] Testar salvar/carregar pela interface no Windows
 
 ## Testes, documentação e entrega
 

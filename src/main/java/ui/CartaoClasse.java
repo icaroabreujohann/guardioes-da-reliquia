@@ -71,11 +71,11 @@ public class CartaoClasse extends JPanel {
 
     private void adicionarAtributo(JPanel painel, String nome, String valor) {
         JLabel rotulo = new JLabel(nome);
-        rotulo.setFont(Fontes.normal(15f));
+        rotulo.setFont(Fontes.leitura(15f));
         rotulo.setForeground(Tema.TEXTO);
 
         JLabel conteudo = new JLabel(valor, SwingConstants.RIGHT);
-        conteudo.setFont(Fontes.negrito(15f));
+        conteudo.setFont(Fontes.leitura(15f));
         conteudo.setForeground(Tema.DOURADO);
 
         painel.add(rotulo);
