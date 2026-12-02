@@ -27,7 +27,10 @@ public class Inventario {
         if (!personagem.estaVivo())
             throw new AcaoInvalidaException(personagem.getNome() + " foi derrotado e não pode usar poção.");
 
-        pocoes--; // só gasta a poção depois que as duas verificações passaram
+        if (personagem.getVida() == personagem.getVidaMaxima()) // a poção não curaria nada e, em combate, ainda gastaria o turno
+            throw new AcaoInvalidaException("A vida já está cheia.");
+
+        pocoes--; // só gasta a poção depois que todas as verificações passaram
         return personagem.curar(CURA_POCAO); // devolve o quanto curou de fato, que pode ser menos de 40 perto da vida máxima
     }
 

@@ -223,7 +223,7 @@ public class TelaCombate extends JPanel {
         boolean vidaIncompleta = jogador.getVida() < jogador.getVidaMaxima();
 
         botaoHabilidade.setEnabled(jogador.podeUsarHabilidade());
-        botaoPocao.setEnabled(temPocao);
+        botaoPocao.setEnabled(temPocao && vidaIncompleta);
         botaoUsarPocao.setEnabled(temPocao && vidaIncompleta);
         botaoDescansar.setEnabled(vidaIncompleta);
         botaoSalvar.setEnabled(!partida.isEncerrada());

@@ -124,7 +124,8 @@ public class Partida {
     }
 
     public int getPontuacao() {
-        return CalculadoraPontuacao.calcular(getEncontrosVencidos(), resultado, jogador.getVida(), turnoTotal);
+        return CalculadoraPontuacao.calcular(getEncontrosVencidos(), resultado, jogador.getVida(), turnoTotal,
+                descansosUsados);
     }
 
     public boolean isEncerrada() {
