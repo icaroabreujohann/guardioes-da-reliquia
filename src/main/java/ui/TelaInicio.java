@@ -18,6 +18,7 @@ public class TelaInicio extends JPanel {
     private final BufferedImage fundo = Imagens.carregar("/cenarios/inicio.png");
     private final JTextField campoNome = new JTextField(16);
     private final List<CartaoClasse> cartoes = new ArrayList<>();
+    private final JButton botaoCarregar = new BotaoJogo("Carregar");
     private TipoGuardiao tipoSelecionado;
 
     public TelaInicio(JanelaPrincipal janela) {
@@ -28,6 +29,12 @@ public class TelaInicio extends JPanel {
         add(criarTitulo(), BorderLayout.NORTH);
         add(criarCartoes(), BorderLayout.CENTER);
         add(criarRodape(), BorderLayout.SOUTH);
+
+        atualizar();
+    }
+
+    public void atualizar() {
+        botaoCarregar.setEnabled(janela.getRepositorioPartida().existeSalvamento()); // o arquivo muda fora desta tela (salvar, fim de jogo, troca de pasta)
     }
 
     @Override
@@ -76,7 +83,6 @@ public class TelaInicio extends JPanel {
         estilizarCampoNome();
 
         JButton botaoNovoJogo = new BotaoJogo("Novo Jogo");
-        JButton botaoCarregar = new BotaoJogo("Carregar");
         JButton botaoRanking = new BotaoJogo("Ranking");
         JButton botaoPasta = new BotaoJogo("Pasta de dados");
         botaoNovoJogo.addActionListener(e -> iniciarNovoJogo());
@@ -137,6 +143,7 @@ public class TelaInicio extends JPanel {
 
         if (seletor.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             configuracao.definirPasta(seletor.getSelectedFile().toPath());
+            atualizar();
             JOptionPane.showMessageDialog(this, "Pasta de dados: " + configuracao.getPastaDados(),
                     "Pasta alterada", JOptionPane.INFORMATION_MESSAGE);
         }
