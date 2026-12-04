@@ -91,7 +91,7 @@ Baseado no `docs/diagrama-classes.mmd`.
 
 ## Testes, documentação e entrega
 
-- [ ] Testes JUnit (10 casos do enunciado)
+- [x] Testes JUnit (10 casos do enunciado + extras, `mvn test`)
 - [ ] Javadoc gerado em HTML
 - [ ] `.jar` executável
 - [ ] README
