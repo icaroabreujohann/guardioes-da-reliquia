@@ -93,6 +93,6 @@ Baseado no `docs/diagrama-classes.mmd`.
 
 - [x] Testes JUnit (10 casos do enunciado + extras, `mvn test`)
 - [ ] Javadoc gerado em HTML
-- [ ] `.jar` executável
+- [x] `.jar` executável (`mvn package` → `target/GuardioesDaReliquia.jar`)
 - [ ] README
 - [ ] Diagrama de classes atualizado
