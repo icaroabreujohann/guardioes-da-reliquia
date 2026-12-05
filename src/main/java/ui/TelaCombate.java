@@ -47,6 +47,10 @@ public class TelaCombate extends JPanel {
     private int encontroExibido; // quando a partida avança de encontro, a tela troca o inimigo e o cenário
     private boolean fimRegistrado; // garante que o resultado entra no ranking uma vez só
 
+    /**
+     * @param janela janela principal, usada para salvar, registrar no ranking e voltar ao menu
+     * @param partida partida exibida e controlada pelos botões
+     */
     public TelaCombate(JanelaPrincipal janela, Partida partida) {
         this.janela = janela;
         this.partida = partida;

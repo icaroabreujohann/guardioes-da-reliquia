@@ -8,11 +8,19 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Leitura e gravação de arquivos de texto em UTF-8, usada pelos repositórios.
+ * Converte as {@code IOException} em {@link PersistenciaException} com uma mensagem clara.
+ */
 class ArquivoTexto { // sem public porque só os repositórios deste pacote usam
     private static final String BOM = "﻿";
 
     private final Path arquivo;
 
+    /**
+     * @param arquivo caminho do arquivo
+     * @throws IllegalArgumentException se o caminho for nulo
+     */
     ArquivoTexto(Path arquivo) {
         if (arquivo == null)
             throw new IllegalArgumentException("O arquivo é obrigatório.");
@@ -20,10 +28,19 @@ class ArquivoTexto { // sem public porque só os repositórios deste pacote usam
         this.arquivo = arquivo;
     }
 
+    /**
+     * @return {@code true} se o arquivo existe
+     */
     boolean existe() {
         return Files.exists(arquivo);
     }
 
+    /**
+     * Lê todas as linhas do arquivo, removendo o BOM que alguns editores do Windows colocam no início.
+     *
+     * @return linhas do arquivo
+     * @throws PersistenciaException se a leitura falhar
+     */
     List<String> lerLinhas() throws PersistenciaException {
         try {
             List<String> linhas = new ArrayList<>(Files.readAllLines(arquivo, StandardCharsets.UTF_8));
@@ -36,6 +53,13 @@ class ArquivoTexto { // sem public porque só os repositórios deste pacote usam
         }
     }
 
+    /**
+     * Grava as linhas primeiro num arquivo {@code .tmp} e só depois substitui o arquivo final.
+     * Se a gravação falhar, o arquivo anterior continua intacto.
+     *
+     * @param linhas conteúdo a gravar
+     * @throws PersistenciaException se a gravação falhar
+     */
     void gravarComTemporario(List<String> linhas) throws PersistenciaException {
         Path temporario = arquivo.resolveSibling(arquivo.getFileName() + ".tmp");
 
@@ -48,6 +72,11 @@ class ArquivoTexto { // sem public porque só os repositórios deste pacote usam
         }
     }
 
+    /**
+     * Apaga o arquivo, se ele existir.
+     *
+     * @throws PersistenciaException se o arquivo existir e não puder ser apagado
+     */
     void apagar() throws PersistenciaException {
         try {
             Files.deleteIfExists(arquivo); // não reclama se o arquivo não existe

@@ -28,6 +28,9 @@ public class TelaRanking extends JPanel {
         }
     };
 
+    /**
+     * @param janela janela principal, usada para ler o ranking e voltar ao menu
+     */
     public TelaRanking(JanelaPrincipal janela) {
         this.janela = janela;
         setLayout(new BorderLayout(0, 20));

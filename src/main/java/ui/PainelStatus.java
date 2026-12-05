@@ -20,6 +20,9 @@ public class PainelStatus extends PainelTranslucido {
 
     private Personagem personagem;
 
+    /**
+     * Cria a caixa vazia; o personagem é definido depois com {@link #exibir(Personagem, String)}.
+     */
     public PainelStatus() {
         super(new BorderLayout(0, 6));
         setBorder(BorderFactory.createCompoundBorder(
@@ -35,6 +38,9 @@ public class PainelStatus extends PainelTranslucido {
 
     /**
      * Troca o personagem exibido. É chamado de novo quando o inimigo muda de um encontro para o outro.
+     *
+     * @param personagem personagem a exibir
+     * @param detalhe texto de apoio abaixo do nome, como a classe ou o encontro
      */
     public void exibir(Personagem personagem, String detalhe) {
         this.personagem = personagem;

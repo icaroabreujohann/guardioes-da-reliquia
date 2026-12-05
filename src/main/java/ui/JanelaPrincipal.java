@@ -26,6 +26,9 @@ public class JanelaPrincipal extends JFrame {
     private final TelaRanking telaRanking;
     private TelaCombate telaCombate;
 
+    /**
+     * Cria a janela com a tela inicial e a tela de ranking, usando a pasta de dados padrão.
+     */
     public JanelaPrincipal() {
         Tema.aplicar();
         setTitle("Guardiões da Relíquia");
@@ -42,6 +45,11 @@ public class JanelaPrincipal extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    /**
+     * Abre a tela de combate para uma partida nova ou carregada, descartando a tela da partida anterior.
+     *
+     * @param partida partida a jogar
+     */
     public void iniciarCombate(Partida partida) {
         if (telaCombate != null)
             conteudo.remove(telaCombate); // a tela antiga guarda a partida anterior, então é descartada
@@ -51,24 +59,39 @@ public class JanelaPrincipal extends JFrame {
         cartoes.show(conteudo, TELA_COMBATE);
     }
 
+    /**
+     * Volta para a tela inicial, atualizando o botão Carregar.
+     */
     public void mostrarInicio() {
         telaInicio.atualizar();
         cartoes.show(conteudo, TELA_INICIO);
     }
 
+    /**
+     * Abre a tela de ranking, relendo o arquivo.
+     */
     public void mostrarRanking() {
         telaRanking.atualizar();
         cartoes.show(conteudo, TELA_RANKING);
     }
 
+    /**
+     * @return configuração da pasta de dados, compartilhada pelas telas
+     */
     public ConfiguracaoDados getConfiguracao() {
         return configuracao;
     }
 
+    /**
+     * @return repositório do salvamento
+     */
     public RepositorioPartida getRepositorioPartida() {
         return repositorioPartida;
     }
 
+    /**
+     * @return repositório do ranking
+     */
     public RepositorioRanking getRepositorioRanking() {
         return repositorioRanking;
     }

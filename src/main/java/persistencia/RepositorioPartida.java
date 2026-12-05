@@ -14,6 +14,32 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Salva e carrega a partida em andamento num arquivo de texto.
+ * <p>
+ * Formato: a primeira linha é o cabeçalho com a versão, {@code GUARDIOES-PARTIDA;1}, e cada linha
+ * seguinte é um campo no formato {@code chave=valor}. Exemplo:</p>
+ * <pre>
+ * GUARDIOES-PARTIDA;1
+ * nome=Ícaro
+ * classe=MAGO
+ * vida=72
+ * defendendo=false
+ * recurso=30
+ * pocoes=3
+ * encontro=2
+ * turnoEncontro=4
+ * turnoTotal=9
+ * descansos=0
+ * entreEncontros=false
+ * inimigo=ORC
+ * vidaInimigo=41
+ * estadoEspecialInimigo=4
+ * </pre>
+ * <p>
+ * A gravação passa por um arquivo temporário, para que uma falha no meio não destrua o salvamento anterior.
+ * O carregamento monta uma partida nova do zero, então um arquivo inválido nunca altera a partida em uso.</p>
+ */
 public class RepositorioPartida {
     private static final String CABECALHO = "GUARDIOES-PARTIDA;1";
     private static final String SEPARADOR = "=";
@@ -35,6 +61,10 @@ public class RepositorioPartida {
 
     private final ConfiguracaoDados configuracao;
 
+    /**
+     * @param configuracao define a pasta onde fica o arquivo de salvamento
+     * @throws IllegalArgumentException se a configuração for nula
+     */
     public RepositorioPartida(ConfiguracaoDados configuracao) {
         if (configuracao == null)
             throw new IllegalArgumentException("A configuração de dados é obrigatória.");
@@ -42,14 +72,31 @@ public class RepositorioPartida {
         this.configuracao = configuracao;
     }
 
+    /**
+     * Informa se há um salvamento na pasta atual. A tela inicial usa para habilitar o botão Carregar.
+     *
+     * @return {@code true} se o arquivo de salvamento existe
+     */
     public boolean existeSalvamento() {
         return new ArquivoTexto(configuracao.getArquivoSalvamento()).existe();
     }
 
+    /**
+     * Apaga o salvamento. É chamado quando a partida termina, para não dar para carregar e refazer o final.
+     *
+     * @throws PersistenciaException se o arquivo existir e não puder ser apagado
+     */
     public void apagarSalvamento() throws PersistenciaException { // chamado quando a partida termina, para não dar para carregar e refazer o final
         new ArquivoTexto(configuracao.getArquivoSalvamento()).apagar();
     }
 
+    /**
+     * Grava o estado completo da partida, para continuar exatamente do mesmo ponto.
+     *
+     * @param partida partida em andamento
+     * @throws PersistenciaException se a partida já terminou ou se a gravação falhar
+     * @throws IllegalArgumentException se a partida for nula
+     */
     public void salvar(Partida partida) throws PersistenciaException {
         if (partida == null)
             throw new IllegalArgumentException("A partida não pode ser nula.");
@@ -80,6 +127,13 @@ public class RepositorioPartida {
         new ArquivoTexto(configuracao.getArquivoSalvamento()).gravarComTemporario(linhas);
     }
 
+    /**
+     * Lê o salvamento e reconstrói a partida.
+     *
+     * @return nova partida com o estado salvo
+     * @throws PersistenciaException se o arquivo não existir, estiver em outro formato ou versão,
+     *         tiver campos faltando ou repetidos, ou tiver dados inconsistentes
+     */
     public Partida carregar() throws PersistenciaException {
         Path caminho = configuracao.getArquivoSalvamento();
         ArquivoTexto arquivo = new ArquivoTexto(caminho); // cria na hora porque o usuário pode ter trocado a pasta

@@ -3,6 +3,9 @@ package ui;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Botão no visual do jogo, com fundo escuro e mudança de cor ao passar o mouse, pressionar ou desabilitar.
+ */
 public class BotaoJogo extends JButton {
     private static final Color FUNDO = new Color(28, 20, 42, 230);
     private static final Color FUNDO_HOVER = new Color(66, 48, 90, 240);
@@ -10,6 +13,9 @@ public class BotaoJogo extends JButton {
     private static final Color FUNDO_DESABILITADO = new Color(30, 26, 38, 170);
     private static final Color BRILHO = new Color(255, 240, 190, 90);
 
+    /**
+     * @param texto texto do botão
+     */
     public BotaoJogo(String texto) {
         super(texto);
         setFont(Fontes.negrito(18f));

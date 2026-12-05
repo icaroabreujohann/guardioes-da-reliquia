@@ -1,0 +1,15 @@
+GUARDIOES-PARTIDA;1
+nome=Teste
+classe=ARQUEIRO
+vida=40
+defendendo=false
+recurso=6
+pocoes=3
+encontro=2
+turnoEncontro=4
+turnoTotal=6
+descansos=0
+entreEncontros=false
+inimigo=ORC
+vidaInimigo=31
+estadoEspecialInimigo=4

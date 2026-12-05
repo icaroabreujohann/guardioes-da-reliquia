@@ -1,0 +1,10 @@
+unnamed package
+dominio
+dominio.item
+dominio.partida
+dominio.personagem
+dominio.personagem.guardiao
+dominio.personagem.inimigo
+dominio.ranking
+persistencia
+ui

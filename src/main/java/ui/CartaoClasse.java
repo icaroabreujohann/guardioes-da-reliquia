@@ -11,6 +11,10 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
+/**
+ * Cartão da tela inicial que mostra uma classe de guardião com sprite e atributos.
+ * Clicar no cartão seleciona a classe. Os atributos são lidos do domínio, não ficam repetidos na interface.
+ */
 public class CartaoClasse extends JPanel {
     private static final int ESCALA_SPRITE = 3;
     private static final Color FUNDO = new Color(14, 10, 24, 210);
@@ -23,6 +27,10 @@ public class CartaoClasse extends JPanel {
 
     private final TipoGuardiao tipo;
 
+    /**
+     * @param tipo classe mostrada no cartão
+     * @param tela tela inicial, avisada quando o cartão é clicado
+     */
     public CartaoClasse(TipoGuardiao tipo, TelaInicio tela) {
         this.tipo = tipo;
         Guardiao previa = FabricaPersonagens.criarGuardiao(tipo, tipo.getDescricao()); // só para ler os atributos: os valores continuam só no domínio
@@ -89,10 +97,16 @@ public class CartaoClasse extends JPanel {
         super.paintComponent(g);
     }
 
+    /**
+     * @param selecionado {@code true} para destacar o cartão com a borda dourada
+     */
     public void setSelecionado(boolean selecionado) {
         setBorder(selecionado ? BORDA_SELECIONADA : BORDA_NORMAL);
     }
 
+    /**
+     * @return classe mostrada no cartão
+     */
     public TipoGuardiao getTipo() {
         return tipo;
     }

@@ -13,6 +13,9 @@ public class PainelFimDeJogo extends PainelTranslucido {
     private final JLabel titulo = Tema.rotulo("", Fontes.titulo(40f), Tema.DOURADO);
     private final JLabel resumo = Tema.rotulo("", Fontes.normal(18f), Tema.TEXTO);
 
+    /**
+     * @param janela janela principal, usada pelo botão que volta ao menu
+     */
     public PainelFimDeJogo(JanelaPrincipal janela) {
         super(new GridLayout(0, 1, 0, 8));
         setBorder(BorderFactory.createLineBorder(Tema.DOURADO, 2));
@@ -30,6 +33,11 @@ public class PainelFimDeJogo extends PainelTranslucido {
         add(botaoMenu);
     }
 
+    /**
+     * Preenche o painel com o resultado, os turnos e a pontuação.
+     *
+     * @param partida partida encerrada
+     */
     public void mostrar(Partida partida) {
         boolean venceu = partida.getResultado() == ResultadoPartida.VITORIA;
         titulo.setText(venceu ? "VITÓRIA!" : "DERROTA");

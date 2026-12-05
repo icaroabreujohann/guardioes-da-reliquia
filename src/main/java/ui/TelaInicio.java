@@ -13,6 +13,10 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Tela inicial: o jogador digita o nome, escolhe a classe e pode começar um jogo novo,
+ * carregar o salvamento, ver o ranking ou trocar a pasta de dados.
+ */
 public class TelaInicio extends JPanel {
     private final JanelaPrincipal janela;
     private final BufferedImage fundo = Imagens.carregar("/cenarios/inicio.png");
@@ -21,6 +25,9 @@ public class TelaInicio extends JPanel {
     private final JButton botaoCarregar = new BotaoJogo("Carregar");
     private TipoGuardiao tipoSelecionado;
 
+    /**
+     * @param janela janela principal, usada para trocar de tela e acessar os repositórios
+     */
     public TelaInicio(JanelaPrincipal janela) {
         this.janela = janela;
         setLayout(new BorderLayout());
@@ -33,6 +40,9 @@ public class TelaInicio extends JPanel {
         atualizar();
     }
 
+    /**
+     * Habilita o botão Carregar só quando existe um salvamento na pasta atual.
+     */
     public void atualizar() {
         botaoCarregar.setEnabled(janela.getRepositorioPartida().existeSalvamento()); // o arquivo muda fora desta tela (salvar, fim de jogo, troca de pasta)
     }
@@ -111,6 +121,11 @@ public class TelaInicio extends JPanel {
                 BorderFactory.createEmptyBorder(8, 10, 8, 10)));
     }
 
+    /**
+     * Marca a classe escolhida e desmarca as outras.
+     *
+     * @param escolhido cartão clicado
+     */
     public void selecionar(CartaoClasse escolhido) {
         for (CartaoClasse cartao : cartoes)
             cartao.setSelecionado(cartao == escolhido);

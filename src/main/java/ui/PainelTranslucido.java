@@ -8,6 +8,9 @@ import java.awt.*;
  */
 public class PainelTranslucido extends JPanel {
 
+    /**
+     * @param layout gerenciador de layout do painel
+     */
     public PainelTranslucido(LayoutManager layout) {
         super(layout);
         setOpaque(false); // o Swing não desenha fundo com transparência sozinho, então o paintComponent faz isso

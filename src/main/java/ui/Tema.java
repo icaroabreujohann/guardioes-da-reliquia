@@ -3,6 +3,9 @@ package ui;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Cores e estilos visuais compartilhados por todas as telas.
+ */
 public class Tema {
     public static final Color DOURADO = new Color(240, 192, 80);
     public static final Color TEXTO = new Color(232, 226, 214);
@@ -35,6 +38,11 @@ public class Tema {
 
     /**
      * Cria um rótulo já com a fonte e a cor do jogo, para as telas não repetirem as mesmas três linhas.
+     *
+     * @param texto texto do rótulo
+     * @param fonte fonte do rótulo
+     * @param cor cor do texto
+     * @return rótulo configurado
      */
     public static JLabel rotulo(String texto, Font fonte, Color cor) {
         JLabel rotulo = new JLabel(texto);

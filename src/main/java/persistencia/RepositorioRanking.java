@@ -12,6 +12,18 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Lê e grava o ranking num arquivo de texto, para que ele continue disponível depois de fechar o jogo.
+ * <p>
+ * Formato: a primeira linha é o cabeçalho com a versão, {@code GUARDIOES-RANKING;1}, e cada linha seguinte
+ * é um registro com 6 campos separados por ponto e vírgula:
+ * {@code nome;classe;pontuação;resultado;turnos;data}. Exemplo:</p>
+ * <pre>
+ * GUARDIOES-RANKING;1
+ * Ícaro;MAGO;638;VITORIA;34;2026-12-05T14:30:12
+ * </pre>
+ * <p>A gravação passa por um arquivo temporário, como no salvamento da partida.</p>
+ */
 public class RepositorioRanking {
     private static final String CABECALHO = "GUARDIOES-RANKING;1";
     private static final String SEPARADOR = ";";
@@ -19,6 +31,10 @@ public class RepositorioRanking {
 
     private final ConfiguracaoDados configuracao;
 
+    /**
+     * @param configuracao define a pasta onde fica o arquivo de ranking
+     * @throws IllegalArgumentException se a configuração for nula
+     */
     public RepositorioRanking(ConfiguracaoDados configuracao) {
         if (configuracao == null)
             throw new IllegalArgumentException("A configuração de dados é obrigatória.");
@@ -26,6 +42,12 @@ public class RepositorioRanking {
         this.configuracao = configuracao;
     }
 
+    /**
+     * Lê o ranking do arquivo. Se o arquivo ainda não existe, devolve um ranking vazio.
+     *
+     * @return ranking lido do arquivo
+     * @throws PersistenciaException se o arquivo estiver em outro formato ou tiver alguma linha inválida
+     */
     public Ranking carregar() throws PersistenciaException {
         Path caminho = configuracao.getArquivoRanking();
         ArquivoTexto arquivo = new ArquivoTexto(caminho); // cria na hora porque o usuário pode ter trocado a pasta
@@ -45,6 +67,13 @@ public class RepositorioRanking {
         return ranking;
     }
 
+    /**
+     * Adiciona um resultado ao ranking e regrava o arquivo já ordenado.
+     *
+     * @param registro resultado da partida encerrada
+     * @throws PersistenciaException se o nome tiver ponto e vírgula ou se a leitura ou gravação falhar
+     * @throws IllegalArgumentException se o registro for nulo
+     */
     public void registrar(RegistroRanking registro) throws PersistenciaException {
         if (registro == null)
             throw new IllegalArgumentException("O registro não pode ser nulo.");

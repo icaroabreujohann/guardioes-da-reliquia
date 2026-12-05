@@ -31,6 +31,9 @@ public class ArenaBatalha extends JPanel {
     private Inimigo inimigo;
     private BufferedImage spriteInimigo;
 
+    /**
+     * @param jogador guardião exibido embaixo à esquerda durante toda a partida
+     */
     public ArenaBatalha(Guardiao jogador) {
         this.jogador = jogador;
         this.spriteJogador = carregarSprite(jogador.getTipo().name());
@@ -46,6 +49,9 @@ public class ArenaBatalha extends JPanel {
 
     /**
      * Mostra o inimigo do encontro atual. A tela de combate chama quando a partida avança de encontro.
+     *
+     * @param inimigo inimigo a exibir
+     * @param encontro número do encontro, usado no texto da caixa de status
      */
     public void exibirInimigo(Inimigo inimigo, int encontro) {
         this.inimigo = inimigo;
@@ -54,6 +60,9 @@ public class ArenaBatalha extends JPanel {
         repaint();
     }
 
+    /**
+     * Relê a vida e o recurso dos dois personagens e redesenha a arena.
+     */
     public void atualizar() {
         statusJogador.atualizar();
         statusInimigo.atualizar();

@@ -14,12 +14,21 @@ public class BarraStatus extends JComponent {
     private int atual;
     private int maximo = 1;
 
+    /**
+     * @param cor cor da parte preenchida da barra
+     */
     public BarraStatus(Color cor) {
         this.cor = cor;
         setFont(Fontes.leitura(13f));
         setPreferredSize(new Dimension(260, ALTURA));
     }
 
+    /**
+     * Atualiza os valores e redesenha a barra.
+     *
+     * @param atual valor atual
+     * @param maximo valor máximo
+     */
     public void setValores(int atual, int maximo) {
         this.atual = atual;
         this.maximo = Math.max(1, maximo); // evita divisão por zero no paintComponent
