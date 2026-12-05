@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"dominio"},{"l":"dominio.item"},{"l":"dominio.partida"},{"l":"dominio.personagem"},{"l":"dominio.personagem.guardiao"},{"l":"dominio.personagem.inimigo"},{"l":"dominio.ranking"},{"l":"persistencia"},{"l":"ui"}];updateSearchResults();
