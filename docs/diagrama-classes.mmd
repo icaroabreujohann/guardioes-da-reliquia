@@ -1,7 +1,9 @@
 classDiagram
     direction TB
 
-    %% ===================== Personagens (dominio) =====================
+    %% Getters simples foram omitidos para o diagrama ficar legível.
+
+    %% ===================== dominio.personagem =====================
     class Personagem {
         <<abstract>>
         -String nome
@@ -10,61 +12,98 @@ classDiagram
         -int ataque
         -int defesa
         -boolean defendendo
+        #Personagem(String nome, int vidaMaxima, int ataque, int defesa)
         +atacar(Personagem alvo) int
         +defender() void
         +receberDano(int dano) int
+        +receberDanoDireto(int dano) int
         +curar(int quantidade) int
+        +restaurarEstado(int vida, boolean defendendo) void
         +estaVivo() boolean
+        #exigirVivo() void
+        -validarNome(String nome) String
     }
 
     class Guardiao {
         <<abstract>>
-        -int recurso
         -int recursoMaximo
         -int custoHabilidade
+        -int recurso
         +usarHabilidade(Personagem alvo) String
-        #aplicarHabilidade(Personagem alvo)* String
+        #aplicarHabilidade(Personagem alvo)* int
         +podeUsarHabilidade() boolean
         +recuperarRecurso() void
-        +getNomeClasse()* String
+        +restaurarRecurso(int recurso) void
+        +getTipo()* TipoGuardiao
         +getNomeRecurso()* String
+        +getNomeHabilidade()* String
     }
 
     class Guerreiro {
         Vida 110 · Ataque 12 · Defesa 5
         Energia 30 · custo 10
-        #aplicarHabilidade(Personagem alvo) String
+        #aplicarHabilidade(Personagem alvo) int
     }
     class Arqueiro {
         Vida 100 · Ataque 15 · Defesa 3
         Flechas 6 · custo 2
-        #aplicarHabilidade(Personagem alvo) String
+        #aplicarHabilidade(Personagem alvo) int
     }
     class Mago {
         Vida 90 · Ataque 8 · Defesa 2
-        Mana 45 · custo 15
-        #aplicarHabilidade(Personagem alvo) String
+        Mana 45 · custo 15 · dano 35
+        #aplicarHabilidade(Personagem alvo) int
     }
 
     class Inimigo {
         <<abstract>>
-        +agir(Guardiao jogador)* String
-        +getTipo()* String
+        +agir(Guardiao jogador) String
+        #executarAcao(Guardiao jogador)* String
+        #atacarNormalmente(Guardiao jogador) String
+        +getTipo()* TipoInimigo
+        +getEstadoEspecial()* int
+        +restaurarEstadoEspecial(int valor)* void
     }
 
     class Goblin {
         Vida 40 · Ataque 8 · Defesa 1
-        +agir(Guardiao jogador) String
+        #executarAcao(Guardiao jogador) String
     }
     class Orc {
         Vida 75 · Ataque 15 · Defesa 4
+        golpe forte a cada 3 turnos
         -int turnosAgidos
-        +agir(Guardiao jogador) String
+        #executarAcao(Guardiao jogador) String
+        -usarGolpeForte(Guardiao jogador) String
     }
     class Feiticeiro {
         Vida 110 · Ataque 18 · Defesa 3
+        cura 20 uma vez abaixo de 40% da vida
         -boolean jaSeCurou
-        +agir(Guardiao jogador) String
+        #executarAcao(Guardiao jogador) String
+        -estaComVidaBaixa() boolean
+        -seCurar() String
+    }
+
+    class TipoGuardiao {
+        <<enumeration>>
+        ARQUEIRO
+        GUERREIRO
+        MAGO
+        -String descricao
+    }
+    class TipoInimigo {
+        <<enumeration>>
+        GOBLIN
+        ORC
+        FEITICEIRO
+        -String descricao
+    }
+
+    class FabricaPersonagens {
+        +criarGuardiao(TipoGuardiao tipo, String nome)$ Guardiao
+        +criarInimigoDoEncontro(int encontro)$ Inimigo
+        +criarInimigoPorTipo(TipoInimigo tipo)$ Inimigo
     }
 
     Personagem <|-- Guardiao
@@ -75,9 +114,14 @@ classDiagram
     Inimigo <|-- Goblin
     Inimigo <|-- Orc
     Inimigo <|-- Feiticeiro
+    Guardiao ..> TipoGuardiao
+    Inimigo ..> TipoInimigo
+    FabricaPersonagens ..> Guardiao : cria
+    FabricaPersonagens ..> Inimigo : cria
 
-    %% ===================== Partida (dominio) =====================
+    %% ===================== dominio.partida / dominio.item =====================
     class Partida {
+        -int TOTAL_ENCONTROS = 3
         -Guardiao jogador
         -Inimigo inimigo
         -Inventario inventario
@@ -88,31 +132,44 @@ classDiagram
         -ResultadoPartida resultado
         -boolean aguardandoProximoEncontro
         -List~String~ historico
+        +Partida(Guardiao jogador)
+        +Partida(Guardiao, Inimigo, Inventario, int encontro, int turnoEncontro, int turnoTotal, int descansos, boolean entreEncontros)
         +executarRodada(TipoAcao acao) void
         +usarPocaoEntreEncontros() void
         +descansar() void
         +avancarEncontro() void
         +getPontuacao() int
+        +getEncontrosVencidos() int
         +isEncerrada() boolean
-    }
-
-    class Inventario {
-        -int pocoes
-        +usarPocao(Personagem alvo) int
-        +adicionarPocao() void
-        +temPocao() boolean
+        -executarAcaoDoJogador(TipoAcao acao) String
+        -atacar() String
+        -defender() String
+        -usarPocaoEmCombate() String
+        -encerrarEncontro() void
+        -registrarInicioDoEncontro() void
+        -exigirEmCombate() void
+        -exigirEntreEncontros() void
+        -exigirNaoEncerrada() void
     }
 
     class CalculadoraPontuacao {
-        <<utility>>
-        +calcular(...)$ int
+        -int PONTOS_POR_ENCONTRO = 100
+        -int BONUS_VITORIA = 200
+        -int LIMITE_BONUS_TURNOS = 100
+        -int PENALIDADE_DESCANSO = 50
+        +calcular(int encontrosVencidos, ResultadoPartida resultado, int vidaRestante, int turnos, int descansos)$ int
     }
 
-    class FabricaPersonagens {
-        <<utility>>
-        +criarGuardiao(String classe, String nome)$ Guardiao
-        +criarInimigoDoEncontro(int encontro)$ Inimigo
-        +criarInimigoPorTipo(String tipo)$ Inimigo
+    class Inventario {
+        -int POCOES_INICIAIS = 2
+        -int CURA_POCAO = 40
+        -int pocoes
+        +Inventario()
+        +Inventario(int pocoes)
+        +usarPocao(Personagem alvo) int
+        +adicionarPocao() void
+        +temPocao() boolean
+        +getPocoesIniciais()$ int
     }
 
     class TipoAcao {
@@ -122,7 +179,6 @@ classDiagram
         HABILIDADE
         POCAO
     }
-
     class ResultadoPartida {
         <<enumeration>>
         EM_ANDAMENTO
@@ -134,84 +190,133 @@ classDiagram
         +AcaoInvalidaException(String mensagem)
     }
 
-    Partida "1" --> "1" Guardiao : jogador
-    Partida "1" --> "1" Inimigo : inimigo
-    Partida "1" *-- "1" Inventario : inventario
-    Partida ..> CalculadoraPontuacao : usa
-    Partida ..> FabricaPersonagens : cria inimigos
+    Partida "1" o-- "1" Guardiao : jogador
+    Partida "1" o-- "1" Inimigo : inimigo atual
+    Partida "1" *-- "1" Inventario
+    Partida ..> FabricaPersonagens
+    Partida ..> CalculadoraPontuacao
     Partida ..> TipoAcao
-    Partida --> ResultadoPartida : resultado
+    Partida --> ResultadoPartida
+    RuntimeException <|-- AcaoInvalidaException
     Partida ..> AcaoInvalidaException : lança
     Guardiao ..> AcaoInvalidaException : lança
     Inventario ..> AcaoInvalidaException : lança
 
-    %% ===================== Ranking (dominio) =====================
+    %% ===================== dominio.ranking =====================
     class Ranking {
         -List~RegistroRanking~ registros
         +adicionar(RegistroRanking registro) void
         +getOrdenado() List~RegistroRanking~
     }
-
     class RegistroRanking {
         -String nome
-        -String classe
+        -TipoGuardiao classe
         -int pontuacao
         -ResultadoPartida resultado
         -int turnos
         -LocalDateTime data
-        +compareTo(RegistroRanking outro) int
+        +vemAntes(RegistroRanking outro) boolean
     }
+    Ranking "1" o-- "*" RegistroRanking
+    RegistroRanking --> TipoGuardiao
+    RegistroRanking --> ResultadoPartida
 
-    Ranking "1" *-- "0..*" RegistroRanking : registros
-    RegistroRanking ..> Partida : criado a partir de
-
-    %% ===================== Persistência =====================
+    %% ===================== persistencia =====================
     class ConfiguracaoDados {
         -Path pastaDados
+        +ConfiguracaoDados()
+        +ConfiguracaoDados(Path pasta)
         +definirPasta(Path pasta) void
         +getArquivoSalvamento() Path
         +getArquivoRanking() Path
     }
-
+    class ArquivoTexto {
+        -Path arquivo
+        ~existe() boolean
+        ~lerLinhas() List~String~
+        ~gravarComTemporario(List~String~ linhas) void
+        ~apagar() void
+    }
     class RepositorioPartida {
         -ConfiguracaoDados configuracao
+        +existeSalvamento() boolean
         +salvar(Partida partida) void
         +carregar() Partida
+        +apagarSalvamento() void
+        -montarPartida(Map campos) Partida
+        -separarCampos(List~String~ linhas) Map
     }
-
     class RepositorioRanking {
         -ConfiguracaoDados configuracao
         +carregar() Ranking
         +registrar(RegistroRanking registro) void
+        -converterLinha(String linha, int numero) RegistroRanking
+        -converterRegistro(RegistroRanking registro) String
     }
-
     class PersistenciaException {
+        +PersistenciaException(String mensagem)
         +PersistenciaException(String mensagem, Throwable causa)
     }
 
-    RepositorioPartida --> ConfiguracaoDados : configuracao
-    RepositorioRanking --> ConfiguracaoDados : configuracao
+    Exception <|-- PersistenciaException
+    RepositorioPartida --> ConfiguracaoDados
+    RepositorioRanking --> ConfiguracaoDados
+    RepositorioPartida ..> ArquivoTexto
+    RepositorioRanking ..> ArquivoTexto
     RepositorioPartida ..> Partida : salva / carrega
-    RepositorioRanking ..> Ranking : salva / carrega
+    RepositorioRanking ..> Ranking : carrega
     RepositorioPartida ..> PersistenciaException : lança
     RepositorioRanking ..> PersistenciaException : lança
 
-    %% ===================== Interface (simplificada) =====================
-    class Main
+    %% ===================== ui (Swing) =====================
     class JanelaPrincipal {
-        -TelaInicio telaInicio
-        -TelaCombate telaCombate
+        JFrame
     }
-    class TelaInicio
+    class TelaInicio {
+        JPanel
+    }
     class TelaCombate {
-        -Partida partida
+        JPanel
     }
-    class TelaRanking
+    class TelaRanking {
+        JPanel
+    }
+    class ArenaBatalha {
+        JPanel
+    }
+    class PainelTranslucido {
+        JPanel
+    }
+    class PainelStatus
+    class PainelGuardiao
+    class PainelFimDeJogo
+    class BarraStatus {
+        JComponent
+    }
+    class CartaoClasse {
+        JPanel
+    }
+    class BotaoJogo {
+        JButton
+    }
 
-    Main ..> JanelaPrincipal : cria
-    JanelaPrincipal *-- TelaInicio : telaInicio
-    JanelaPrincipal *-- TelaCombate : telaCombate
-    JanelaPrincipal ..> TelaRanking : abre
-    TelaCombate --> Partida : partida
-    TelaCombate ..> RepositorioPartida
-    TelaCombate ..> RepositorioRanking
+    PainelTranslucido <|-- PainelStatus
+    PainelStatus <|-- PainelGuardiao
+    PainelTranslucido <|-- PainelFimDeJogo
+    JanelaPrincipal *-- TelaInicio
+    JanelaPrincipal *-- TelaCombate
+    JanelaPrincipal *-- TelaRanking
+    JanelaPrincipal --> RepositorioPartida
+    JanelaPrincipal --> RepositorioRanking
+    TelaInicio *-- CartaoClasse
+    TelaInicio ..> Partida : cria
+    TelaCombate *-- ArenaBatalha
+    TelaCombate *-- PainelFimDeJogo
+    TelaCombate --> Partida
+    ArenaBatalha *-- PainelGuardiao
+    ArenaBatalha *-- PainelStatus : inimigo
+    PainelStatus *-- BarraStatus
+    TelaInicio *-- BotaoJogo
+    TelaCombate *-- BotaoJogo
+    TelaRanking *-- BotaoJogo
+    PainelFimDeJogo *-- BotaoJogo
